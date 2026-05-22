@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEB DOOM</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.png" />
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="game-container">
+        <div id="hud">
+            <div id="health-container">
+                <div id="health-icon">♥</div>
+                <div id="health-bar">
+                    <div id="health-fill"></div>
+                </div>
+                <span id="health-text">100</span>
+            </div>
+            <div id="ammo-container">
+                <div id="ammo-icon">◆</div>
+                <span id="ammo-text">50</span>
+            </div>
+            <div id="kills-container">
+                <span id="kills-icon">☠</span>
+                <span id="kills-text">0</span>
+            </div>
+        </div>
+        
+        <canvas id="gameCanvas"></canvas>
+        
+        <div id="weapon">
+            <div id="weapon-sprite"></div>
+            <div id="muzzle-flash"></div>
+        </div>
+        
+        <div id="crosshair">+</div>
+        
+        <div id="damage-overlay"></div>
+        
+        <div id="start-screen">
+            <h1>WEB DOOM</h1>
+            <p class="subtitle">JavaScript Edition</p>
+            
+            <div class="instructions">
+                <p id="instr-move">WASD / Стрелки - движение</p>
+                <p id="instr-turn">Мышь / Q,E - поворот</p>
+                <p id="instr-shoot">ЛКМ / Пробел - стрельба</p>
+            </div>
+            <button id="start-btn">НАЧАТЬ ИГРУ</button>
+        </div>
+        
+        <!-- Language selector -->
+        <div id="lang-container">
+            <button id="lang-toggle" title="Language">🌐</button>
+            <div id="language-select" class="hidden">
+                <button class="lang-btn" data-lang="en">EN</button>
+                <button class="lang-btn" data-lang="de">DE</button>
+                <button class="lang-btn active" data-lang="ru">RU</button>
+            </div>
+        </div>
+        
+        <div id="game-over-screen" class="hidden">
+            <h1 id="gameover-title">GAME OVER</h1>
+            <p><span id="kills-label">Убито врагов:</span> <span id="final-kills">0</span></p>
+            <button id="restart-btn">ИГРАТЬ СНОВА</button>
+            <button id="gameover-menu-btn">В ГЛАВНОЕ МЕНЮ</button>
+        </div>
+        
+        <div id="win-screen" class="hidden">
+            <h1 id="win-title">ПОБЕДА!</h1>
+            <p id="win-text">Все враги уничтожены!</p>
+            <button id="win-restart-btn">ИГРАТЬ СНОВА</button>
+        </div>
+        
+        <div id="pause-screen" class="hidden">
+            <h1 id="pause-title">ПАУЗА</h1>
+            <p id="pause-hint">Нажмите ESC чтобы продолжить</p>
+            <button id="resume-btn">ПРОДОЛЖИТЬ</button>
+            <button id="quit-btn">ВЫЙТИ В МЕНЮ</button>
+        </div>
+        
+        <canvas id="minimap"></canvas>
+        
+        <button id="mute-btn" title="Вкл/Выкл музыку">🔊</button>
+    </div>
+    
+    <audio id="game-music" loop>
+        <source src="Music/03. E1M1 - At Doom's Gate.mp3" type="audio/mpeg">
+    </audio>
+    
+    <audio id="gameover-sound">
+        <source src="Music/game-over.mp3" type="audio/mpeg">
+    </audio>
+    
+    <script src="game.js"></script>
+</body>
+</html>
+
