@@ -44,46 +44,46 @@
             <p class="subtitle">JavaScript Edition</p>
             
             <div class="instructions">
-                <p id="instr-move">WASD / Стрелки - движение</p>
-                <p id="instr-turn">Мышь / Q,E - поворот</p>
-                <p id="instr-shoot">ЛКМ / Пробел - стрельба</p>
+                <p id="instr-move">WASD / Arrows - movement</p>
+                <p id="instr-turn">Mouse / Q,E - turn</p>
+                <p id="instr-shoot">LMB / Space - shoot</p>
             </div>
-            <button id="start-btn">НАЧАТЬ ИГРУ</button>
+            <button id="start-btn">START GAME</button>
         </div>
         
         <!-- Language selector -->
         <div id="lang-container">
             <button id="lang-toggle" title="Language">🌐</button>
             <div id="language-select" class="hidden">
-                <button class="lang-btn" data-lang="en">EN</button>
+                <button class="lang-btn active" data-lang="en">EN</button>
                 <button class="lang-btn" data-lang="de">DE</button>
-                <button class="lang-btn active" data-lang="ru">RU</button>
+                <button class="lang-btn" data-lang="ru">RU</button>
             </div>
         </div>
         
         <div id="game-over-screen" class="hidden">
             <h1 id="gameover-title">GAME OVER</h1>
-            <p><span id="kills-label">Убито врагов:</span> <span id="final-kills">0</span></p>
-            <button id="restart-btn">ИГРАТЬ СНОВА</button>
-            <button id="gameover-menu-btn">В ГЛАВНОЕ МЕНЮ</button>
+            <p><span id="kills-label">Enemies killed:</span> <span id="final-kills">0</span></p>
+            <button id="restart-btn">PLAY AGAIN</button>
+            <button id="gameover-menu-btn">MAIN MENU</button>
         </div>
         
         <div id="win-screen" class="hidden">
-            <h1 id="win-title">ПОБЕДА!</h1>
-            <p id="win-text">Все враги уничтожены!</p>
-            <button id="win-restart-btn">ИГРАТЬ СНОВА</button>
+            <h1 id="win-title">VICTORY!</h1>
+            <p id="win-text">All enemies destroyed!</p>
+            <button id="win-restart-btn">PLAY AGAIN</button>
         </div>
         
         <div id="pause-screen" class="hidden">
-            <h1 id="pause-title">ПАУЗА</h1>
-            <p id="pause-hint">Нажмите ESC чтобы продолжить</p>
-            <button id="resume-btn">ПРОДОЛЖИТЬ</button>
-            <button id="quit-btn">ВЫЙТИ В МЕНЮ</button>
+            <h1 id="pause-title">PAUSED</h1>
+            <p id="pause-hint">Press ESC to continue</p>
+            <button id="resume-btn">CONTINUE</button>
+            <button id="quit-btn">QUIT TO MENU</button>
         </div>
         
         <canvas id="minimap"></canvas>
         
-        <button id="mute-btn" title="Вкл/Выкл музыку">🔊</button>
+        <button id="mute-btn" title="Toggle music">🔊</button>
     </div>
     
     <audio id="game-music" loop>

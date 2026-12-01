@@ -57,10 +57,8 @@ const translations = {
     }
 };
 
-let currentLang = 'ru';
-
 function setLanguage(lang) {
-    currentLang = lang;
+    document.documentElement.lang = lang;
     const t = translations[lang];
     
     // Update UI elements
@@ -100,16 +98,13 @@ const minimapCanvas = document.getElementById('minimap');
 const minimapCtx = minimapCanvas.getContext('2d');
 
 // Game settings
-const SCREEN_WIDTH = 960;
-const SCREEN_HEIGHT = 600;
-const FOV = Math.PI / 3; // 60 degrees
-const HALF_FOV = FOV / 2;
+// Preserve the original 60-degree horizontal field of view at a 960:600 aspect ratio.
+const HORIZONTAL_PROJECTION_SCALE = (960 / 600 / 2) / Math.tan(Math.PI / 6);
+let projectionDistance;
 const NUM_RAYS = 240;
 const MAX_DEPTH = 20;
 const TILE_SIZE = 64;
 
-canvas.width = SCREEN_WIDTH;
-canvas.height = SCREEN_HEIGHT;
 minimapCanvas.width = 150;
 minimapCanvas.height = 150;
 
@@ -234,7 +229,7 @@ const TOTAL_WEAPON_FRAMES = 6;
 
 for (let i = 1; i <= TOTAL_WEAPON_FRAMES; i++) {
     const img = new Image();
-    img.src = `weapon/${i}.png`;
+    img.src = `Weapon/${i}.png`;
     img.onload = () => { weaponFramesLoaded++; };
     weaponFrames.push(img);
 }
@@ -730,10 +725,12 @@ function updateHUD() {
 // Raycasting engine
 function castRays() {
     const rays = [];
-    const rayAngleStep = FOV / NUM_RAYS;
+    const columnWidth = canvas.width / NUM_RAYS;
+    const centerX = canvas.width / 2;
     
     for (let i = 0; i < NUM_RAYS; i++) {
-        const rayAngle = player.angle - HALF_FOV + i * rayAngleStep;
+        const offset = (i + 0.5) * columnWidth - centerX;
+        const rayAngle = player.angle + Math.atan(offset / projectionDistance);
         const ray = castSingleRay(rayAngle);
         ray.screenX = i;
         rays.push(ray);
@@ -822,16 +819,16 @@ function renderWeapon() {
     if (!frameImg) return;
     
     // Calculate weapon size and position (reduced by half)
-    const weaponHeight = SCREEN_HEIGHT * 0.3;
+    const weaponHeight = canvas.height * 0.3;
     const weaponWidth = weaponHeight * (frameImg.width / frameImg.height);
-    const weaponX = (SCREEN_WIDTH - weaponWidth) / 2;
-    const weaponY = SCREEN_HEIGHT - weaponHeight + 10;
+    const weaponX = (canvas.width - weaponWidth) / 2;
+    const weaponY = canvas.height - weaponHeight + 10;
     
     // Add slight bobbing when moving
     let bobOffset = 0;
     if (keys['w'] || keys['ц'] || keys['s'] || keys['ы'] || 
         keys['a'] || keys['ф'] || keys['d'] || keys['в'] ||
-        keys['ArrowUp'] || keys['ArrowDown']) {
+        keys['arrowup'] || keys['arrowdown']) {
         bobOffset = Math.sin(Date.now() / 100) * 5;
     }
     
@@ -848,32 +845,32 @@ function renderWeapon() {
 function render() {
     // Clear canvas
     ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
     
     // Draw sky (gradient)
-    const skyGradient = ctx.createLinearGradient(0, 0, 0, SCREEN_HEIGHT / 2);
+    const skyGradient = ctx.createLinearGradient(0, 0, 0, canvas.height / 2);
     skyGradient.addColorStop(0, '#1a0a0a');
     skyGradient.addColorStop(0.5, '#2d1515');
     skyGradient.addColorStop(1, '#4a2020');
     ctx.fillStyle = skyGradient;
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT / 2);
+    ctx.fillRect(0, 0, canvas.width, canvas.height / 2);
     
     // Draw floor (gradient)
-    const floorGradient = ctx.createLinearGradient(0, SCREEN_HEIGHT / 2, 0, SCREEN_HEIGHT);
+    const floorGradient = ctx.createLinearGradient(0, canvas.height / 2, 0, canvas.height);
     floorGradient.addColorStop(0, '#2a2a2a');
     floorGradient.addColorStop(0.3, '#1a1a1a');
     floorGradient.addColorStop(1, '#0a0a0a');
     ctx.fillStyle = floorGradient;
-    ctx.fillRect(0, SCREEN_HEIGHT / 2, SCREEN_WIDTH, SCREEN_HEIGHT / 2);
+    ctx.fillRect(0, canvas.height / 2, canvas.width, canvas.height / 2);
     
     // Cast rays and render walls
     const rays = castRays();
-    const columnWidth = SCREEN_WIDTH / NUM_RAYS;
+    const columnWidth = canvas.width / NUM_RAYS;
     
     for (let i = 0; i < rays.length; i++) {
         const ray = rays[i];
-        const wallHeight = (TILE_SIZE * SCREEN_HEIGHT) / ray.distance;
-        const wallTop = (SCREEN_HEIGHT - wallHeight) / 2;
+        const wallHeight = (TILE_SIZE * canvas.height) / ray.distance;
+        const wallTop = (canvas.height - wallHeight) / 2;
         
         // Get wall color based on distance and type
         const colors = wallColors[ray.wallType];
@@ -953,16 +950,16 @@ function renderEnemies(rays) {
         while (relativeAngle > Math.PI) relativeAngle -= 2 * Math.PI;
         while (relativeAngle < -Math.PI) relativeAngle += 2 * Math.PI;
         
-        // Check if enemy is in field of view
-        if (Math.abs(relativeAngle) < HALF_FOV + 0.2) {
-            const screenX = SCREEN_WIDTH / 2 + (relativeAngle / HALF_FOV) * (SCREEN_WIDTH / 2);
-            const spriteHeight = (TILE_SIZE * SCREEN_HEIGHT) / distance;
+        const depth = distance * Math.cos(relativeAngle);
+        if (depth > 0) {
+            const screenX = canvas.width / 2 + projectionDistance * Math.tan(relativeAngle);
+            const spriteHeight = (TILE_SIZE * canvas.height) / distance;
             const spriteWidth = spriteHeight * 0.6;
-            const spriteTop = (SCREEN_HEIGHT - spriteHeight) / 2;
+            const spriteTop = (canvas.height - spriteHeight) / 2;
             
             // Check if enemy is behind a wall
-            const rayIndex = Math.floor((screenX / SCREEN_WIDTH) * NUM_RAYS);
-            if (rayIndex >= 0 && rayIndex < rays.length && distance < rays[rayIndex].distance) {
+            const rayIndex = Math.floor((screenX / canvas.width) * NUM_RAYS);
+            if (rayIndex >= 0 && rayIndex < rays.length && depth < rays[rayIndex].distance) {
                 // Get the correct sprite for this enemy
                 const spriteData = enemySprites[enemy.spriteType] || enemySprites.normal;
                 const spriteImg = spriteData.img;
@@ -1005,7 +1002,7 @@ function renderEnemies(rays) {
                         const imgWidth = deadHeight * (spriteImg.width / spriteImg.height);
                         ctx.save();
                         ctx.globalAlpha = 0.5;
-                        ctx.translate(screenX, SCREEN_HEIGHT / 2 + spriteHeight * 0.3);
+                        ctx.translate(screenX, canvas.height / 2 + spriteHeight * 0.3);
                         ctx.rotate(Math.PI / 2);
                         ctx.drawImage(
                             spriteImg,
@@ -1021,7 +1018,7 @@ function renderEnemies(rays) {
                         ctx.fillStyle = shadeColor('#1a4a1a', shade);
                         ctx.fillRect(
                             screenX - spriteWidth / 2,
-                            SCREEN_HEIGHT / 2 + spriteHeight * 0.2,
+                            canvas.height / 2 + spriteHeight * 0.2,
                             spriteWidth,
                             deadHeight
                         );
@@ -1046,16 +1043,16 @@ function renderProjectiles(rays) {
         while (relativeAngle > Math.PI) relativeAngle -= 2 * Math.PI;
         while (relativeAngle < -Math.PI) relativeAngle += 2 * Math.PI;
         
-        // Check if fireball is in field of view
-        if (Math.abs(relativeAngle) < HALF_FOV + 0.1) {
-            const screenX = SCREEN_WIDTH / 2 + (relativeAngle / HALF_FOV) * (SCREEN_WIDTH / 2);
+        const depth = distance * Math.cos(relativeAngle);
+        if (depth > 0) {
+            const screenX = canvas.width / 2 + projectionDistance * Math.tan(relativeAngle);
             
             // Check if fireball is behind a wall
-            const rayIndex = Math.floor((screenX / SCREEN_WIDTH) * NUM_RAYS);
-            if (rayIndex >= 0 && rayIndex < rays.length && distance < rays[rayIndex].distance) {
+            const rayIndex = Math.floor((screenX / canvas.width) * NUM_RAYS);
+            if (rayIndex >= 0 && rayIndex < rays.length && depth < rays[rayIndex].distance) {
                 // Calculate size based on distance (reduced by half)
-                const size = (TILE_SIZE * 0.25 * SCREEN_HEIGHT) / distance;
-                const screenY = SCREEN_HEIGHT / 2;
+                const size = (TILE_SIZE * 0.25 * canvas.height) / distance;
+                const screenY = canvas.height / 2;
                 
                 // Pulsing effect
                 const pulse = 1 + Math.sin(projectile.pulsePhase) * 0.2;
@@ -1100,19 +1097,19 @@ function renderHealthpacks(rays) {
         while (relativeAngle > Math.PI) relativeAngle -= 2 * Math.PI;
         while (relativeAngle < -Math.PI) relativeAngle += 2 * Math.PI;
         
-        // Check if healthpack is in field of view
-        if (Math.abs(relativeAngle) < HALF_FOV + 0.1) {
-            const screenX = SCREEN_WIDTH / 2 + (relativeAngle / HALF_FOV) * (SCREEN_WIDTH / 2);
+        const depth = distance * Math.cos(relativeAngle);
+        if (depth > 0) {
+            const screenX = canvas.width / 2 + projectionDistance * Math.tan(relativeAngle);
             
             // Check if healthpack is behind a wall
-            const rayIndex = Math.floor((screenX / SCREEN_WIDTH) * NUM_RAYS);
-            if (rayIndex >= 0 && rayIndex < rays.length && distance < rays[rayIndex].distance) {
+            const rayIndex = Math.floor((screenX / canvas.width) * NUM_RAYS);
+            if (rayIndex >= 0 && rayIndex < rays.length && depth < rays[rayIndex].distance) {
                 // Calculate size based on distance (reduced by half)
-                const size = (TILE_SIZE * 0.2 * SCREEN_HEIGHT) / distance;
+                const size = (TILE_SIZE * 0.2 * canvas.height) / distance;
                 
                 // Bobbing effect
                 const bobOffset = Math.sin(hp.bobPhase) * (size * 0.1);
-                const screenY = SCREEN_HEIGHT / 2 + bobOffset;
+                const screenY = canvas.height / 2 + bobOffset;
                 
                 if (healthpackSpriteLoaded) {
                     // Draw healthpack sprite
@@ -1234,11 +1231,11 @@ function handleMovement() {
     const sin = Math.sin(player.angle);
     
     // Forward/Backward
-    if (keys['w'] || keys['ц'] || keys['ArrowUp']) {
+    if (keys['w'] || keys['ц'] || keys['arrowup']) {
         moveX += cos * player.speed;
         moveY += sin * player.speed;
     }
-    if (keys['s'] || keys['ы'] || keys['ArrowDown']) {
+    if (keys['s'] || keys['ы'] || keys['arrowdown']) {
         moveX -= cos * player.speed;
         moveY -= sin * player.speed;
     }
@@ -1254,10 +1251,10 @@ function handleMovement() {
     }
     
     // Rotation
-    if (keys['ArrowLeft'] || keys['q'] || keys['й']) {
+    if (keys['arrowleft'] || keys['q'] || keys['й']) {
         player.angle -= player.rotSpeed;
     }
-    if (keys['ArrowRight'] || keys['e'] || keys['у']) {
+    if (keys['arrowright'] || keys['e'] || keys['у']) {
         player.angle += player.rotSpeed;
     }
     
@@ -1615,10 +1612,23 @@ muteBtn.addEventListener('click', () => {
 weaponEl.style.display = 'none';
 
 // Initialize language
-setLanguage(currentLang);
+setLanguage(document.documentElement.lang);
 
-// Initial render
-render();
-renderWeapon();
+function resizeGameCanvas() {
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (!width || !height) return;
+
+    // Limit the backing resolution while retaining the browser window's aspect ratio.
+    const scale = Math.min(1, 1920 / width, 600 / height);
+    canvas.width = Math.max(1, Math.round(width * scale));
+    canvas.height = Math.max(1, Math.round(height * scale));
+    projectionDistance = canvas.height * HORIZONTAL_PROJECTION_SCALE;
+    render();
+    renderWeapon();
+}
+
+window.addEventListener('resize', resizeGameCanvas);
+resizeGameCanvas();
 console.log('WEB DOOM initialized! Click START to begin.');
 
