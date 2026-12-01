@@ -212,15 +212,19 @@ let musicMuted = false;
 
 // Enemy sprites
 const enemySprites = {
-    normal: { img: new Image(), loaded: false },
-    pinky: { img: new Image(), loaded: false }
+    normal: { img: new Image(), loaded: false, frameCount: 1 },
+    pinky: { img: new Image(), loaded: false, frameCount: 4 }
 };
+
+// The sprite strip uses the four composited GIF frames, each displayed for 150 ms.
+const PINKY_FRAME_DURATION = 150;
+let lastFrameTime = 0;
 
 enemySprites.normal.img.src = 'eh.png';
 enemySprites.normal.img.onload = () => { enemySprites.normal.loaded = true; };
 
-enemySprites.pinky.img.src = 'BigPinky.gif';
 enemySprites.pinky.img.onload = () => { enemySprites.pinky.loaded = true; };
+enemySprites.pinky.img.src = 'sprites/pinky-frames.png';
 
 // Weapon animation frames
 const weaponFrames = [];
@@ -403,6 +407,8 @@ class Enemy {
         this.x = x;
         this.y = y;
         this.spriteType = spriteType;  // 'normal' or 'pinky'
+        this.moving = false;
+        this.walkAnimationTime = 0;
         
         // Different stats for different enemy types
         if (spriteType === 'pinky') {
@@ -964,6 +970,7 @@ function renderEnemies(rays) {
                 const spriteData = enemySprites[enemy.spriteType] || enemySprites.normal;
                 const spriteImg = spriteData.img;
                 const spriteLoaded = spriteData.loaded;
+                const frameWidth = spriteImg.width / spriteData.frameCount;
                 
                 // Draw enemy sprite
                 if (enemy.active) {
@@ -972,11 +979,15 @@ function renderEnemies(rays) {
                         const darkness = Math.min(0.8, distance / (MAX_DEPTH * TILE_SIZE));
                         
                         // Draw the sprite image
-                        const imgWidth = spriteHeight * (spriteImg.width / spriteImg.height);
+                        const frame = enemy.moving
+                            ? Math.floor(enemy.walkAnimationTime / PINKY_FRAME_DURATION) % spriteData.frameCount
+                            : 0;
+                        const imgWidth = spriteHeight * (frameWidth / spriteImg.height);
                         ctx.save();
                         ctx.globalAlpha = 1 - darkness * 0.5;
                         ctx.drawImage(
                             spriteImg,
+                            frame * frameWidth, 0, frameWidth, spriteImg.height,
                             screenX - imgWidth / 2,
                             spriteTop,
                             imgWidth,
@@ -999,13 +1010,14 @@ function renderEnemies(rays) {
                     // Dead enemy (on the ground) - rotated sprite
                     if (spriteLoaded) {
                         const deadHeight = spriteHeight * 0.3;
-                        const imgWidth = deadHeight * (spriteImg.width / spriteImg.height);
+                        const imgWidth = deadHeight * (frameWidth / spriteImg.height);
                         ctx.save();
                         ctx.globalAlpha = 0.5;
                         ctx.translate(screenX, canvas.height / 2 + spriteHeight * 0.3);
                         ctx.rotate(Math.PI / 2);
                         ctx.drawImage(
                             spriteImg,
+                            0, 0, frameWidth, spriteImg.height,
                             -imgWidth / 2,
                             -deadHeight / 2,
                             imgWidth,
@@ -1358,7 +1370,11 @@ function shoot() {
 // Game loop
 function gameLoop() {
     if (!gameRunning || gamePaused) return;
-    
+
+    const now = performance.now();
+    const elapsed = now - lastFrameTime;
+    lastFrameTime = now;
+
     // Handle movement
     handleMovement();
     
@@ -1373,7 +1389,16 @@ function gameLoop() {
     
     // Update enemies
     for (const enemy of enemies) {
+        const { x, y } = enemy;
         enemy.update();
+
+        if (enemy.spriteType === 'pinky') {
+            const moved = enemy.x !== x || enemy.y !== y;
+            if (moved && enemy.moving) {
+                enemy.walkAnimationTime += elapsed;
+            }
+            enemy.moving = moved;
+        }
     }
     
     // Update projectiles (fireballs)
@@ -1447,7 +1472,8 @@ function startGame() {
     
     // Lock pointer
     canvas.requestPointerLock();
-    
+
+    lastFrameTime = performance.now();
     gameLoop();
 }
 
@@ -1494,6 +1520,7 @@ function resumeGame() {
     pauseScreen.classList.add('hidden');
     document.body.classList.add('game-active');  // Hide cursor
     canvas.requestPointerLock();
+    lastFrameTime = performance.now();
     gameLoop();  // Resume game loop
 }
 
