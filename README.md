@@ -1,5 +1,4 @@
-<h1 align="center"><img src="favicon.png" width="38" alt=""> WEB DOOM</h1>
-<p align="center"><samp>J A V A S C R I P T &nbsp; E D I T I O N</samp></p>
+[![WEB DOOM — JavaScript browser FPS](<preview/DOOM-Banner.png>)](https://doomjavascript.holodsasha170804.workers.dev/)
 
 <p align="center">
   <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=171717" alt="JavaScript">
@@ -43,3 +42,7 @@ python3 -m http.server 8000
 ```
 
 Open [localhost:8000](http://localhost:8000) to play.
+
+## License
+
+The game code is licensed under the [MIT License](LICENSE). Copyright © 2026 Oleksandr Kholod.
