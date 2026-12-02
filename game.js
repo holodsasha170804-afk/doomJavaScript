@@ -6,6 +6,7 @@
 const translations = {
     en: {
         startBtn: 'START GAME',
+        supportLabel: 'Buy me a pizza',
         restartBtn: 'PLAY AGAIN',
         instrMove: 'WASD / Arrows - movement',
         instrTurn: 'Mouse / Q,E - turn',
@@ -23,6 +24,7 @@ const translations = {
     },
     de: {
         startBtn: 'SPIEL STARTEN',
+        supportLabel: 'Spendier mir eine Pizza',
         restartBtn: 'NOCHMAL SPIELEN',
         instrMove: 'WASD / Pfeile - Bewegung',
         instrTurn: 'Maus / Q,E - Drehen',
@@ -40,6 +42,7 @@ const translations = {
     },
     ru: {
         startBtn: 'НАЧАТЬ ИГРУ',
+        supportLabel: 'Угости меня пиццей',
         restartBtn: 'ИГРАТЬ СНОВА',
         instrMove: 'WASD / Стрелки - движение',
         instrTurn: 'Мышь / Q,E - поворот',
@@ -63,6 +66,7 @@ function setLanguage(lang) {
     
     // Update UI elements
     document.getElementById('start-btn').textContent = t.startBtn;
+    document.getElementById('support-label').textContent = t.supportLabel;
     document.getElementById('restart-btn').textContent = t.restartBtn;
     document.getElementById('win-restart-btn').textContent = t.restartBtn;
     document.getElementById('instr-move').textContent = t.instrMove;

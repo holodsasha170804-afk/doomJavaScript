@@ -369,6 +369,25 @@ body.game-active {
         0 2px 0 #3c0000;
 }
 
+#support-link {
+    margin-top: 20px;
+    padding: 10px 12px;
+    border: 1px solid #633333;
+    border-radius: 5px;
+    background: #210d0d;
+    color: #d3aaaa;
+    font-size: 10px;
+    line-height: 1.5;
+    text-decoration: none;
+}
+
+#support-link:hover,
+#support-link:focus-visible {
+    border-color: #b65b5b;
+    background: #381515;
+    color: #fff;
+}
+
 .hidden {
     display: none !important;
 }

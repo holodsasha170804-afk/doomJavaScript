@@ -26,6 +26,12 @@ You start with 50 rounds. Clear both rooms to win. Watch the minimap at each tur
   <img src="preview/gameplay.gif" width="640" alt="First-person combat in WEB DOOM with the weapon, health bar and minimap visible">
 </p>
 
+## Feedback and support
+
+If players are interested, I'll build more levels. If you'd like to play another level or have ideas for what it should include, [leave feedback on GitHub](https://github.com/holodsasha170804-afk/doomJavaScript/issues). A quick comment is enough.
+
+<a href="https://www.buymeacoffee.com/alex1754"><img src="https://img.buymeacoffee.com/button-api/?text=Buy%20me%20a%20pizza&amp;emoji=%F0%9F%8D%95&amp;slug=alex1754&amp;button_colour=FFDD00&amp;font_colour=000000&amp;font_family=Cookie&amp;outline_colour=000000&amp;coffee_colour=ffffff" alt="Buy me a pizza" /></a>
+
 ## Run locally
 
 Open `index.html` in a desktop browser and click **Start Game** to capture the mouse. You can also serve the game from the repository root with Python 3.
