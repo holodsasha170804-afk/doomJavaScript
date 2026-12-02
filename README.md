@@ -1,27 +1,14 @@
 [![WEB DOOM — JavaScript browser FPS](<preview/DOOM-Banner.png>)](https://doomjavascript.holodsasha170804.workers.dev/)
 
-<p align="center">
-  <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=171717" alt="JavaScript">
-  <img src="https://img.shields.io/badge/HTML5-B84724?style=flat-square" alt="HTML5">
-  <img src="https://img.shields.io/badge/Canvas_API-375D78?style=flat-square" alt="Canvas API">
-  <img src="https://img.shields.io/badge/No_build_step-425D42?style=flat-square" alt="No build step">
-</p>
+<p align="center"><strong><a href="https://doomjavascript.holodsasha170804.workers.dev/">Play in browser</a></strong> · <a href="#gameplay">Watch gameplay</a> · <a href="game.js">View source</a></p>
 
-<p align="center">A DOOM-inspired browser FPS with a custom raycasting engine.<br>Two rooms, 50 rounds, and a swarm of enemies. Clear both rooms to win.</p>
+## Inside the game
 
-<p align="center"><a href="https://doomjavascript.holodsasha170804.workers.dev/"><img src="https://img.shields.io/badge/▶_Play_in_browser-A63826?style=for-the-badge" alt="Play in browser"></a> <a href="game.js"><img src="https://img.shields.io/badge/Source_code-303030?style=for-the-badge" alt="Source code"></a></p>
+You start with 50 rounds. Clear both rooms to win. Watch the minimap at each turn, strafe past incoming fireballs, and grab a health pack when you take a hit.
 
-## Gameplay
-
-[![WEB DOOM gameplay showing the first-person view, weapon and minimap](preview/gameplay.gif)](https://doomjavascript.holodsasha170804.workers.dev/)
-
-## Features
-
-| | |
-| --- | --- |
-| **Custom engine**<br>JavaScript casts rays to draw the corridors on an HTML canvas. | **Enemy AI**<br>Enemies use breadth-first search to find a route to your last known position. |
-| **Retro combat**<br>Dodge fireballs and collect health packs between fights. | **Minimap**<br>Check the map in the corner to get your bearings. |
-| **Three languages**<br>Use the globe to switch between English, German and Russian. | **Soundtrack**<br>Toggle the music with the speaker button. |
+- **Rendering.** A custom JavaScript raycaster draws the corridors on an HTML canvas.
+- **Enemy movement.** Enemies use breadth-first search to find a route to your last known position.
+- **In-game options.** Use the globe to switch between English, German and Russian, or the speaker to toggle the soundtrack.
 
 ## Controls
 
@@ -32,6 +19,12 @@
 | Aim / turn | Mouse, <kbd>Q</kbd> / <kbd>E</kbd>, or <kbd>←</kbd> / <kbd>→</kbd> |
 | Shoot | Left mouse button or <kbd>Space</kbd> |
 | Pause / resume | <kbd>Esc</kbd> |
+
+## Gameplay
+
+<p align="center">
+  <img src="preview/gameplay.gif" width="640" alt="First-person combat in WEB DOOM with the weapon, health bar and minimap visible">
+</p>
 
 ## Run locally
 
